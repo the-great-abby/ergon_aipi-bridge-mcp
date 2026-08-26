@@ -4,7 +4,7 @@
 # See README.md for the tool list and why this exists instead of reusing
 # tools/nats-gateway-mcp (stdio, generic bridge_request, local-dev only).
 
-.PHONY: help install build dev start health smoke-test test test-watch test-docs clean
+.PHONY: help install build dev start health smoke-test test test-watch test-docs setup_instructions clean
 
 NATS_URL ?= nats://localhost:4222
 PORT     ?= 39895
@@ -46,6 +46,17 @@ test-watch: ## Run tests in watch mode for development
 
 test-docs: ## Show test guide and documentation
 	@cat TEST_GUIDE.md
+
+setup_instructions: ## Show setup guide and OAuth credentials for Claude connector
+	@echo "--- AIPI OAuth Settings (extracted from src/index.ts) ---"
+	@grep "registeredClients" -A 2 src/index.ts | grep "claude-web" | awk -F'[, ]+' '{print $$2 " : " $$3}' | tr -d '[]"'
+	@echo "------------------------------------------------------------"
+	@echo ""
+	@echo "--- AIPI ngrok Tunnel URL ---"
+	@if [ -f /var/log/bot_army/ngrok-url-aipi-bridge-mcp.txt ]; then cat /var/log/bot_army/ngrok-url-aipi-bridge-mcp.txt; else echo "ngrok URL not found - run 'cd ~/code/bot_army_infra && make deploy-ngrok' first"; fi
+	@echo "----------------------------"
+	@echo ""
+	@cat AIPI_SETUP.md
 
 verify: health smoke-test ## Run full verification suite (health + smoke test)
 	@echo "✓ Verification complete"

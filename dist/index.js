@@ -165,7 +165,7 @@ function buildServer() {
             mode: z.enum(["write", "append"]).optional().default("write").describe("Write mode: 'write' overwrites, 'append' adds to end"),
         }),
     }, async ({ relative_path, content, mode }) => {
-        const subject = "para.fs.write";
+        const subject = "bridge.para.fs.write";
         try {
             const result = await bridgeRequest(subject, { relative_path, content, mode }, 55_000);
             return { content: [{ type: "text", text: jsonBlock("para_write", subject, result) }] };
